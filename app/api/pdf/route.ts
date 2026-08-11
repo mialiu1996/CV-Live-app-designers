@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${filename}"`,
+        'X-Debug-Page-Breaks': JSON.stringify(pageBreaks ?? 'undefined-fallback'),
       },
     })
   } catch (err) {
