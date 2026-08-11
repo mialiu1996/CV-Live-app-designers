@@ -1,10 +1,15 @@
 import { CVData, CVRenderContext } from './cv-types'
 
-// Minimal shape shared by puppeteer's and puppeteer-core's Page — avoids
-// coupling this module to whichever package getBrowser() happened to load.
+// Minimal shape shared by puppeteer's and puppeteer-core's Page/Browser —
+// avoids coupling this module to whichever package getBrowser() happened to
+// load.
 interface PageLike {
   setContent(html: string, options?: { waitUntil?: string }): Promise<unknown>
   evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T>
+  close(): Promise<void>
+}
+interface BrowserLike {
+  newPage(): Promise<PageLike>
 }
 
 export async function getBrowser() {
@@ -129,8 +134,10 @@ async function measurePageMetrics(page: PageLike): Promise<{ pageHeightPx: numbe
  * "orphan" page bug).
  *
  * Real page heights depend on each theme's fonts/column widths/wrapping, so
- * rather than hand-tune per-theme constants, this renders the CV twice with
- * `page` (already-open Puppeteer page) and reads real layout back:
+ * rather than hand-tune per-theme constants, this renders the CV twice on a
+ * dedicated page (opened and closed here, isolated from whatever page the
+ * caller uses for the actual PDF render — so a wedged measurement pass can
+ * never block the real render) and reads real layout back:
  *
  *  - Pass A (`pageBreaks: []`): all items stacked in one unbounded page-1
  *    frame (sidebar width) — measures how many items fit before A4's real
@@ -143,50 +150,55 @@ async function measurePageMetrics(page: PageLike): Promise<{ pageHeightPx: numbe
  * Then greedily bin-packs items into pages using those real heights. Every
  * bin gets at least one item, so no single oversized entry can loop forever.
  */
-export async function estimatePageBreaks(cvData: CVData, page: PageLike): Promise<number[]> {
+export async function estimatePageBreaks(cvData: CVData, browser: BrowserLike): Promise<number[]> {
   const experience = cvData.experience.filter((e) => !e.hidden)
   const n = experience.length
   if (n === 0) return []
 
-  const htmlA = await generateCVHTML(cvData, { pageBreaks: [] })
-  await page.setContent(htmlA, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => document.fonts.ready)
-  const offsetsA = await measureItemOffsets(page, 0)
+  const page = await browser.newPage()
+  try {
+    const htmlA = await generateCVHTML(cvData, { pageBreaks: [] })
+    await page.setContent(htmlA, { waitUntil: 'networkidle0' })
+    await page.evaluate(() => document.fonts.ready)
+    const offsetsA = await measureItemOffsets(page, 0)
 
-  const htmlB = await generateCVHTML(cvData, { pageBreaks: [0] })
-  await page.setContent(htmlB, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => document.fonts.ready)
-  const offsetsB = await measureItemOffsets(page, 1)
+    const htmlB = await generateCVHTML(cvData, { pageBreaks: [0] })
+    await page.setContent(htmlB, { waitUntil: 'networkidle0' })
+    await page.evaluate(() => document.fonts.ready)
+    const offsetsB = await measureItemOffsets(page, 1)
 
-  const { pageHeightPx, verticalPaddingPx } = await measurePageMetrics(page)
-  const budget = pageHeightPx - verticalPaddingPx
+    const { pageHeightPx, verticalPaddingPx } = await measurePageMetrics(page)
+    const budget = pageHeightPx - verticalPaddingPx
 
-  // Page 1: how many items fit in the sidebar-frame's real layout.
-  let b1 = 0
-  while (b1 < n) {
-    if (offsetsA[b1].bottom > budget && b1 > 0) break
-    b1++
-  }
-
-  const pageBreaks: number[] = []
-  if (b1 < n) pageBreaks.push(b1)
-
-  // Continuation pages: every one shares the same frame, so `offsetsB[0].top`
-  // (the fixed header-bar + padding height above the first item) applies to
-  // each of them; re-baseline against the first item of the current page.
-  let start = b1
-  while (start < n) {
-    const baseTop = offsetsB[start].top
-    const headerOffset = offsetsB[0].top
-    let end = start
-    while (end < n) {
-      const consumed = headerOffset + (offsetsB[end].bottom - baseTop)
-      if (consumed > budget && end > start) break
-      end++
+    // Page 1: how many items fit in the sidebar-frame's real layout.
+    let b1 = 0
+    while (b1 < n) {
+      if (offsetsA[b1].bottom > budget && b1 > 0) break
+      b1++
     }
-    if (end < n) pageBreaks.push(end)
-    start = end
-  }
 
-  return pageBreaks
+    const pageBreaks: number[] = []
+    if (b1 < n) pageBreaks.push(b1)
+
+    // Continuation pages: every one shares the same frame, so `offsetsB[0].top`
+    // (the fixed header-bar + padding height above the first item) applies to
+    // each of them; re-baseline against the first item of the current page.
+    let start = b1
+    while (start < n) {
+      const baseTop = offsetsB[start].top
+      const headerOffset = offsetsB[0].top
+      let end = start
+      while (end < n) {
+        const consumed = headerOffset + (offsetsB[end].bottom - baseTop)
+        if (consumed > budget && end > start) break
+        end++
+      }
+      if (end < n) pageBreaks.push(end)
+      start = end
+    }
+
+    return pageBreaks
+  } finally {
+    await page.close()
+  }
 }

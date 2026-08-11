@@ -16,14 +16,25 @@ export async function POST(request: NextRequest) {
   let browser
   try {
     browser = await getBrowser()
-    const page = await browser.newPage()
-    await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 })
 
     // Measure real rendered heights first so long experience entries never
     // overflow past A4's 297mm and get force-split by Chrome mid-content
     // (the headerless, no-margin "orphan" page bug) — see estimatePageBreaks.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const pageBreaks = await estimatePageBreaks(cvData, page as any)
+    // Runs on its own page (opened/closed inside estimatePageBreaks) so it
+    // can't affect the page used for the real render below. This pass is a
+    // nice-to-have, not load-bearing: if it errors or times out on a given
+    // environment/payload, fall back to each theme's default fixed-size
+    // chunking (pageBreaks: undefined) rather than failing the whole download.
+    let pageBreaks: number[] | undefined
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      pageBreaks = await estimatePageBreaks(cvData, browser as any)
+    } catch (measureErr) {
+      console.error('estimatePageBreaks failed, falling back to default chunking:', measureErr)
+    }
+
+    const page = await browser.newPage()
+    await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 })
 
     const html = await generateCVHTML(cvData, { pageBreaks })
     await page.setContent(html, { waitUntil: 'networkidle0' })
@@ -51,9 +62,8 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (err) {
-    const msg = err instanceof Error ? err.message + '\n' + err.stack : String(err)
-    console.error('PDF generation error:', msg)
-    return new Response(msg, { status: 500 })
+    console.error('PDF generation error:', err)
+    return new Response('PDF generation failed', { status: 500 })
   } finally {
     await browser?.close()
   }
