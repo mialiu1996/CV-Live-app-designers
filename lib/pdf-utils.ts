@@ -158,12 +158,12 @@ export async function estimatePageBreaks(cvData: CVData, browser: BrowserLike): 
   const page = await browser.newPage()
   try {
     const htmlA = await generateCVHTML(cvData, { pageBreaks: [] })
-    await page.setContent(htmlA, { waitUntil: 'networkidle0' })
+    await page.setContent(htmlA, { waitUntil: 'domcontentloaded' })
     await page.evaluate(() => document.fonts.ready)
     const offsetsA = await measureItemOffsets(page, 0)
 
     const htmlB = await generateCVHTML(cvData, { pageBreaks: [0] })
-    await page.setContent(htmlB, { waitUntil: 'networkidle0' })
+    await page.setContent(htmlB, { waitUntil: 'domcontentloaded' })
     await page.evaluate(() => document.fonts.ready)
     const offsetsB = await measureItemOffsets(page, 1)
 

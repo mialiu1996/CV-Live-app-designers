@@ -26,20 +26,18 @@ export async function POST(request: NextRequest) {
     // environment/payload, fall back to each theme's default fixed-size
     // chunking (pageBreaks: undefined) rather than failing the whole download.
     let pageBreaks: number[] | undefined
-    let measureErrorMsg: string | undefined
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       pageBreaks = await estimatePageBreaks(cvData, browser as any)
     } catch (measureErr) {
-      measureErrorMsg = measureErr instanceof Error ? `${measureErr.message}\n${measureErr.stack}` : String(measureErr)
-      console.error('estimatePageBreaks failed, falling back to default chunking:', measureErrorMsg)
+      console.error('estimatePageBreaks failed, falling back to default chunking:', measureErr)
     }
 
     const page = await browser.newPage()
     await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 })
 
     const html = await generateCVHTML(cvData, { pageBreaks })
-    await page.setContent(html, { waitUntil: 'networkidle0' })
+    await page.setContent(html, { waitUntil: 'domcontentloaded' })
 
     // Wait for fonts to be ready
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +59,6 @@ export async function POST(request: NextRequest) {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${filename}"`,
-        ...(measureErrorMsg ? { 'X-Debug-Measure-Error': encodeURIComponent(measureErrorMsg.slice(0, 800)) } : {}),
       },
     })
   } catch (err) {
