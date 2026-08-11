@@ -140,7 +140,6 @@ export function ActiveLedgerTheme({ data, context }: Props) {
     >
       {pages.map((pageExp, pageIndex) => {
         const isFirstPage = pageIndex === 0
-        const isLastPage = pageIndex === totalPages - 1
         const precedingCount = pageIndex === 0 ? 0 : pages.slice(0, pageIndex).reduce((n, p) => n + p.length, 0)
 
         if (isFirstPage) {
@@ -321,36 +320,6 @@ export function ActiveLedgerTheme({ data, context }: Props) {
                 {pageExp.map((exp, i) => (
                   <ExperienceItem key={exp.id} exp={exp} index={precedingCount + i} />
                 ))}
-              </div>
-            )}
-
-            {isLastPage && (education.length > 0 || languages.length > 0) && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem', marginTop: '1rem' }}>
-                {education.length > 0 && (
-                  <div>
-                    <SectionMarker index="02" title="Education" />
-                    {education.map((edu) => (
-                      <div key={edu.id} style={{ marginBottom: '0.85rem' }}>
-                        <div style={{ width: '100%', height: '1px', backgroundColor: border, marginBottom: '0.5rem' }} />
-                        <div style={{ fontSize: '0.78rem', fontWeight: 500, letterSpacing: '-0.01em', marginBottom: '0.1rem' }}>{edu.degree}</div>
-                        <div style={{ fontSize: '0.65rem', color: inkDim }}>{edu.institution}</div>
-                        <div style={{ fontSize: '0.6rem', color: inkMuted, fontFamily: 'ui-monospace, monospace', marginTop: '0.1rem' }}>{edu.startDate} — {edu.endDate}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {languages.length > 0 && (
-                  <div>
-                    <SectionMarker index={education.length > 0 ? '03' : '02'} title="Languages" />
-                    <div style={{ width: '100%', height: '1px', backgroundColor: border, marginBottom: '0.75rem' }} />
-                    {languages.map((lang) => (
-                      <div key={lang.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.75rem' }}>
-                        <span>{lang.name}</span>
-                        <span style={{ color: inkMuted, fontSize: '0.65rem', fontFamily: 'ui-monospace, monospace' }}>{lang.level.toUpperCase()}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
           </div>
