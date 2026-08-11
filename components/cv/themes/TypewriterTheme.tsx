@@ -2,6 +2,7 @@ import React from 'react'
 import { CVData, CVRenderContext, CVExperience } from '@/lib/cv-types'
 import { descriptionToBullets } from '@/lib/description-utils'
 import { ensureHttp } from '@/lib/url-utils'
+import { groupByPageBreaks } from '@/lib/pagination-utils'
 
 interface Props {
   data: CVData
@@ -16,6 +17,12 @@ const divColor = 'rgba(0,0,0,0.18)'
 const mono = `Helvetica, Arial, sans-serif`
 
 const linkStyle: React.CSSProperties = { color: 'inherit', textDecoration: 'none' }
+
+// Matches this theme's original fixed pagination: 5 items on page 1,
+// everything else piles onto one continuation page. Only used as a
+// web-preview fallback when context.pageBreaks hasn't been measured
+// (see pdf-utils.ts).
+const DEFAULT_CHUNKS = [5, Infinity]
 
 function SectionTitle({ title }: { title: string }) {
   return (
@@ -35,7 +42,7 @@ function SectionTitle({ title }: { title: string }) {
   )
 }
 
-function ExperienceItem({ exp }: { exp: CVExperience }) {
+function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
   const period = exp.endDate === 'Present'
     ? `${exp.startDate} - Present`
     : `${exp.startDate} - ${exp.endDate}`
@@ -45,7 +52,7 @@ function ExperienceItem({ exp }: { exp: CVExperience }) {
   bullets.push(...descriptionToBullets(exp.description))
 
   return (
-    <div style={{ marginBottom: '1.05rem' }}>
+    <div data-exp-idx={index} style={{ marginBottom: '1.05rem', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
       <div style={{ fontFamily: mono, fontSize: '0.76rem', fontWeight: 700, color: ink, marginBottom: '0.08rem' }}>
         {exp.title}
       </div>
@@ -69,12 +76,16 @@ function ExperienceItem({ exp }: { exp: CVExperience }) {
 export function TypewriterTheme({ data, context }: Props) {
   const { bio, experience, skills, education, languages } = data
 
-  const pageStyle = context.isPdfRender
-    ? { width: '210mm', minHeight: '297mm', boxSizing: 'border-box' as const }
-    : { width: '100%', maxWidth: '210mm', minHeight: '297mm', boxSizing: 'border-box' as const }
+  // Always render at least page 1 (header/columns) even with zero experience entries.
+  const pages = experience.length > 0 ? groupByPageBreaks(experience, context.pageBreaks, DEFAULT_CHUNKS) : [[]]
+  const totalPages = pages.length
 
-  const pageOneExp = experience.slice(0, 5)
-  const restExp = experience.slice(5)
+  const pageStyle = (pageIndex: number) => {
+    const base = context.isPdfRender
+      ? { width: '210mm', boxSizing: 'border-box' as const }
+      : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+  }
 
   // Collect unique skills from experience entries for "Creative Tools" pills
   const toolSkillsSet = new Set(experience.flatMap((e) => e.skills))
@@ -83,179 +94,188 @@ export function TypewriterTheme({ data, context }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : '2rem', fontFamily: mono }}>
 
-      {/* PAGE 1 */}
-      <div
-        className="cv-page mx-auto shadow-sm"
-        style={{ ...pageStyle, backgroundColor: bg, color: ink, padding: '10mm' }}
-      >
-        {/* HEADER: name (left) + title pills + contact (right) */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.7rem' }}>
-          {/* Huge name */}
-          <div style={{
-            fontFamily: mono,
-            fontSize: '4rem',
-            fontWeight: 900,
-            lineHeight: 0.88,
-            letterSpacing: '-0.01em',
-            textTransform: 'uppercase' as const,
-            color: ink,
-          }}>
-            {bio.firstName}
-            <br />
-            {bio.lastName}
-          </div>
+      {pages.map((pageExp, pageIndex) => {
+        const isFirstPage = pageIndex === 0
+        const precedingCount = pageIndex === 0 ? 0 : pages.slice(0, pageIndex).reduce((n, p) => n + p.length, 0)
 
-          {/* Right: title pill(s) + contact */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem', paddingTop: '0.2rem' }}>
-            {/* Role tag */}
-            <div style={{
-              backgroundColor: ink,
-              color: bg,
-              borderRadius: '4px',
-              padding: '0.2rem 0.7rem',
-              fontFamily: mono,
-              fontSize: '0.62rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase' as const,
-              whiteSpace: 'nowrap' as const,
-            }}>
-              {bio.title}
-            </div>
-
-            {/* Contact block */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.12rem', marginTop: '0.4rem' }}>
-              {bio.website && (
-                <a href={ensureHttp(bio.website)} target="_blank" rel="noopener noreferrer"
-                  style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
-                  {bio.website}
-                </a>
-              )}
-              {bio.email && (
-                <a href={`mailto:${bio.email}`}
-                  style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
-                  {bio.email}
-                </a>
-              )}
-              {bio.phone && (
-                <span style={{ fontFamily: mono, fontSize: '0.63rem', color: ink }}>
-                  {bio.phone}
-                </span>
-              )}
-              {bio.linkedin && (
-                <a href={ensureHttp(bio.linkedin)} target="_blank" rel="noopener noreferrer"
-                  style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
-                  {bio.linkedin}
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div style={{ height: '1px', backgroundColor: divColor, marginBottom: '0.7rem' }} />
-
-
-        {/* BODY: left column (skills/tools/languages) + right column (experience) */}
-        <div style={{ display: 'flex', gap: '6mm' }}>
-
-          {/* LEFT COLUMN */}
-          <div style={{ width: '34%', flexShrink: 0, borderRight: `1px solid ${divColor}`, paddingRight: '5mm' }}>
-
-            {/* Skills */}
-            {skills.length > 0 && (
-              <div style={{ marginBottom: '1.1rem' }}>
-                <SectionTitle title="Skills" />
-                <div style={{ fontFamily: mono, fontSize: '0.66rem', color: inkDim, lineHeight: 1.82 }}>
-                  {skills.map((s) => (
-                    <div key={s}>{s}</div>
-                  ))}
+        if (isFirstPage) {
+          return (
+            <div
+              key={pageIndex}
+              className="cv-page mx-auto shadow-sm"
+              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+            >
+              {/* HEADER: name (left) + title pills + contact (right) */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.7rem' }}>
+                {/* Huge name */}
+                <div style={{
+                  fontFamily: mono,
+                  fontSize: '4rem',
+                  fontWeight: 900,
+                  lineHeight: 0.88,
+                  letterSpacing: '-0.01em',
+                  textTransform: 'uppercase' as const,
+                  color: ink,
+                }}>
+                  {bio.firstName}
+                  <br />
+                  {bio.lastName}
                 </div>
-              </div>
-            )}
 
-            {/* Creative Tools (from experience skills) */}
-            {toolSkills.length > 0 && (
-              <div style={{ marginBottom: '1.1rem' }}>
-                <SectionTitle title="Creative Tools" />
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.45rem' }}>
-                  {toolSkills.map((t) => (
-                    <span key={t} style={{
-                      fontFamily: mono,
-                      fontSize: '0.58rem',
-                      border: `1px solid ${ink}`,
-                      borderRadius: '12px',
-                      padding: '0.1rem 0.5rem',
-                      color: ink,
-                      textTransform: 'uppercase' as const,
-                      letterSpacing: '0.04em',
-                      whiteSpace: 'nowrap' as const,
-                    }}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Education */}
-            {education.length > 0 && (
-              <div style={{ marginBottom: '1.1rem' }}>
-                <SectionTitle title="Education" />
-                {education.map((edu) => (
-                  <div key={edu.id} style={{ marginBottom: '0.55rem' }}>
-                    <div style={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 700, color: ink, lineHeight: 1.4 }}>
-                      {edu.degree}
-                    </div>
-                    <div style={{ fontFamily: mono, fontSize: '0.63rem', color: inkDim }}>
-                      {edu.institution}{edu.endDate ? `, ${edu.endDate}` : ''}
-                    </div>
+                {/* Right: title pill(s) + contact */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem', paddingTop: '0.2rem' }}>
+                  {/* Role tag */}
+                  <div style={{
+                    backgroundColor: ink,
+                    color: bg,
+                    borderRadius: '4px',
+                    padding: '0.2rem 0.7rem',
+                    fontFamily: mono,
+                    fontSize: '0.62rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase' as const,
+                    whiteSpace: 'nowrap' as const,
+                  }}>
+                    {bio.title}
                   </div>
-                ))}
-              </div>
-            )}
 
-            {/* Languages */}
-            {languages.length > 0 && (
-              <div>
-                <SectionTitle title="Languages" />
-                <div style={{ fontFamily: mono, fontSize: '0.66rem', color: inkDim, lineHeight: 1.82 }}>
-                  {languages.map((lang) => (
-                    <div key={lang.id}>{lang.name} — {lang.level}</div>
+                  {/* Contact block */}
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.12rem', marginTop: '0.4rem' }}>
+                    {bio.website && (
+                      <a href={ensureHttp(bio.website)} target="_blank" rel="noopener noreferrer"
+                        style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
+                        {bio.website}
+                      </a>
+                    )}
+                    {bio.email && (
+                      <a href={`mailto:${bio.email}`}
+                        style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
+                        {bio.email}
+                      </a>
+                    )}
+                    {bio.phone && (
+                      <span style={{ fontFamily: mono, fontSize: '0.63rem', color: ink }}>
+                        {bio.phone}
+                      </span>
+                    )}
+                    {bio.linkedin && (
+                      <a href={ensureHttp(bio.linkedin)} target="_blank" rel="noopener noreferrer"
+                        style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
+                        {bio.linkedin}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div style={{ height: '1px', backgroundColor: divColor, marginBottom: '0.7rem' }} />
+
+
+              {/* BODY: left column (skills/tools/languages) + right column (experience) */}
+              <div style={{ display: 'flex', gap: '6mm' }}>
+
+                {/* LEFT COLUMN */}
+                <div style={{ width: '34%', flexShrink: 0, borderRight: `1px solid ${divColor}`, paddingRight: '5mm' }}>
+
+                  {/* Skills */}
+                  {skills.length > 0 && (
+                    <div style={{ marginBottom: '1.1rem' }}>
+                      <SectionTitle title="Skills" />
+                      <div style={{ fontFamily: mono, fontSize: '0.66rem', color: inkDim, lineHeight: 1.82 }}>
+                        {skills.map((s) => (
+                          <div key={s}>{s}</div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Creative Tools (from experience skills) */}
+                  {toolSkills.length > 0 && (
+                    <div style={{ marginBottom: '1.1rem' }}>
+                      <SectionTitle title="Creative Tools" />
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.45rem' }}>
+                        {toolSkills.map((t) => (
+                          <span key={t} style={{
+                            fontFamily: mono,
+                            fontSize: '0.58rem',
+                            border: `1px solid ${ink}`,
+                            borderRadius: '12px',
+                            padding: '0.1rem 0.5rem',
+                            color: ink,
+                            textTransform: 'uppercase' as const,
+                            letterSpacing: '0.04em',
+                            whiteSpace: 'nowrap' as const,
+                          }}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Education */}
+                  {education.length > 0 && (
+                    <div style={{ marginBottom: '1.1rem' }}>
+                      <SectionTitle title="Education" />
+                      {education.map((edu) => (
+                        <div key={edu.id} style={{ marginBottom: '0.55rem' }}>
+                          <div style={{ fontFamily: mono, fontSize: '0.66rem', fontWeight: 700, color: ink, lineHeight: 1.4 }}>
+                            {edu.degree}
+                          </div>
+                          <div style={{ fontFamily: mono, fontSize: '0.63rem', color: inkDim }}>
+                            {edu.institution}{edu.endDate ? `, ${edu.endDate}` : ''}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Languages */}
+                  {languages.length > 0 && (
+                    <div>
+                      <SectionTitle title="Languages" />
+                      <div style={{ fontFamily: mono, fontSize: '0.66rem', color: inkDim, lineHeight: 1.82 }}>
+                        {languages.map((lang) => (
+                          <div key={lang.id}>{lang.name} — {lang.level}</div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* RIGHT COLUMN: Experience */}
+                <div style={{ flex: 1 }}>
+                  <SectionTitle title="Experience" />
+                  {pageExp.map((exp, i) => (
+                    <ExperienceItem key={exp.id} exp={exp} index={i} />
                   ))}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )
+        }
 
-          {/* RIGHT COLUMN: Experience */}
-          <div style={{ flex: 1 }}>
+        return (
+          <div
+            key={pageIndex}
+            className="cv-page mx-auto shadow-sm"
+            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `1px solid ${divColor}`, paddingBottom: '0.5rem', marginBottom: '1rem' }}>
+              <span style={{ fontFamily: mono, fontSize: '0.78rem', fontWeight: 900, textTransform: 'uppercase' as const }}>
+                {bio.firstName} {bio.lastName}
+              </span>
+              <span style={{ fontFamily: mono, fontSize: '0.62rem', color: inkMuted }}>Continued</span>
+            </div>
             <SectionTitle title="Experience" />
-            {pageOneExp.map((exp) => (
-              <ExperienceItem key={exp.id} exp={exp} />
+            {pageExp.map((exp, i) => (
+              <ExperienceItem key={exp.id} exp={exp} index={precedingCount + i} />
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* CONTINUATION PAGE */}
-      {restExp.length > 0 && (
-        <div
-          className="cv-page mx-auto shadow-sm"
-          style={{ ...pageStyle, backgroundColor: bg, color: ink, padding: '10mm' }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `1px solid ${divColor}`, paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-            <span style={{ fontFamily: mono, fontSize: '0.78rem', fontWeight: 900, textTransform: 'uppercase' as const }}>
-              {bio.firstName} {bio.lastName}
-            </span>
-            <span style={{ fontFamily: mono, fontSize: '0.62rem', color: inkMuted }}>Continued</span>
-          </div>
-          <SectionTitle title="Experience" />
-          {restExp.map((exp) => (
-            <ExperienceItem key={exp.id} exp={exp} />
-          ))}
-        </div>
-      )}
+        )
+      })}
     </div>
   )
 }

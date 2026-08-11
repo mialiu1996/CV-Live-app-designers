@@ -3,6 +3,17 @@ export type ThemeId = 'minimal' | 'active-ledger' | 'dark' | 'broadsheet' | 'war
 export interface CVRenderContext {
   mode: 'web' | 'pdf'
   isPdfRender: boolean
+  /**
+   * Split indices into `experience` marking where each PDF page should end,
+   * measured by rendering the CV once in Puppeteer and packing items by
+   * their real rendered height (see lib/pdf-utils.ts#estimatePageBreaks).
+   * - `undefined` (web preview, or PDF before measurement): themes fall back
+   *   to their default fixed-size chunking.
+   * - `[]`: render everything as one unbounded page-1 frame — used for the
+   *   measurement pass itself.
+   * - `[5, 8]` etc: real measured split points for the final PDF render.
+   */
+  pageBreaks?: number[]
 }
 
 export interface CVBio {

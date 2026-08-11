@@ -2,6 +2,7 @@ import React from 'react'
 import { CVData, CVRenderContext, CVExperience } from '@/lib/cv-types'
 import { ensureHttp } from '@/lib/url-utils'
 import { DescriptionRenderer } from '../sections/DescriptionRenderer'
+import { groupByPageBreaks } from '@/lib/pagination-utils'
 
 interface Props {
   data: CVData
@@ -13,6 +14,11 @@ const ink = '#0A0A0A'
 const inkDim = '#4A4A4A'
 const inkMuted = '#888888'
 const mono = `Helvetica, Arial, sans-serif`
+
+// Matches this theme's original fixed pagination: 3 items per page. Only
+// used as a web-preview fallback when context.pageBreaks hasn't been
+// measured (see pdf-utils.ts).
+const DEFAULT_CHUNKS = [3, 3, Infinity]
 
 const linkStyle: React.CSSProperties = { color: 'inherit', textDecoration: 'none' }
 
@@ -114,13 +120,13 @@ function SectionHeader({ index, title }: { index: string; title: string }) {
 }
 
 /* ── Experience entry ── */
-function ExperienceItem({ exp }: { exp: CVExperience; index?: number }) {
+function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
   const period = exp.endDate === 'Present'
     ? `${exp.startDate} — PRESENT`
     : `${exp.startDate} — ${exp.endDate}`
 
   return (
-    <div style={{ paddingBottom: '1.35rem' }}>
+    <div data-exp-idx={index} style={{ paddingBottom: '1.35rem', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
       {/* Company + period */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.1rem' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.35rem' }}>
@@ -213,18 +219,19 @@ function Corners() {
 
 export function BroadsheetTheme({ data, context }: Props) {
   const { bio, experience, skills, education, languages } = data
-  const pageOneExp = experience.slice(0, 3)
-  const pageTwoExp = experience.slice(3, 6)
-  const pageThreeExp = experience.slice(6)
-  const hasPage2 = pageTwoExp.length > 0
-  const hasPage3 = pageThreeExp.length > 0
+  // Always render at least page 1 (sidebar/header) even with zero experience entries.
+  const pages = experience.length > 0 ? groupByPageBreaks(experience, context.pageBreaks, DEFAULT_CHUNKS) : [[]]
+  const totalPages = pages.length
 
   const today = new Date()
   const updatedStr = `${String(today.getFullYear())}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`
 
-  const pageStyle = context.isPdfRender
-    ? { width: '210mm', minHeight: '297mm', boxSizing: 'border-box' as const }
-    : { width: '100%', maxWidth: '210mm', minHeight: '297mm', boxSizing: 'border-box' as const }
+  const pageStyle = (pageIndex: number) => {
+    const base = context.isPdfRender
+      ? { width: '210mm', boxSizing: 'border-box' as const }
+      : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+  }
 
   /* ── Full sidebar (page 1) ── */
   const sidebar = (
@@ -286,7 +293,7 @@ export function BroadsheetTheme({ data, context }: Props) {
       {bio.linkedin && <DataRow label="NETWORK" value="LINKEDIN" href={ensureHttp(bio.linkedin)} />}
       {bio.github && <DataRow label="CODE" value="GITHUB" href={ensureHttp(bio.github)} />}
       {bio.website && <DataRow label="WEB" value={bio.website.replace(/^https?:\/\//, '').toUpperCase().slice(0, 20)} href={ensureHttp(bio.website)} />}
-     
+
 
       {/* Education */}
       {education.length > 0 && (
@@ -353,84 +360,63 @@ export function BroadsheetTheme({ data, context }: Props) {
       fontFamily: mono, WebkitFontSmoothing: 'antialiased',
     }}>
 
-      {/* ══ PAGE 1 ══ */}
-      <div
-        className="cv-page mx-auto"
-        style={{ ...pageStyle, ...gridBg, backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm', position: 'relative' }}
-      >
-        <Corners />
-        {sidebar}
+      {pages.map((pageExp, pageIndex) => {
+        const isFirstPage = pageIndex === 0
+        const precedingCount = pageIndex === 0 ? 0 : pages.slice(0, pageIndex).reduce((n, p) => n + p.length, 0)
+        const pageNum = String(pageIndex + 1).padStart(2, '0')
 
-        <main style={{ flex: 1, minWidth: 0 }}>
-          {/* Name hero */}
-          <div style={{
-            fontFamily: mono, fontSize: '3rem', fontWeight: 900,
-            textTransform: 'uppercase', letterSpacing: '0.07em',
-            lineHeight: 0.88, color: ink, wordBreak: 'break-word',
-            marginBottom: '0.55rem',
-          }}>
-            {bio.firstName}
-            <br />
-            {bio.lastName}
+        return (
+          <div
+            key={pageIndex}
+            className="cv-page mx-auto"
+            style={{ ...pageStyle(pageIndex), ...gridBg, backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm', position: 'relative' }}
+          >
+            <Corners />
+            {isFirstPage ? sidebar : sidebarCompact(pageNum)}
+
+            <main style={{ flex: 1, minWidth: 0 }}>
+              {isFirstPage ? (
+                <>
+                  {/* Name hero */}
+                  <div style={{
+                    fontFamily: mono, fontSize: '3rem', fontWeight: 900,
+                    textTransform: 'uppercase', letterSpacing: '0.07em',
+                    lineHeight: 0.88, color: ink, wordBreak: 'break-word',
+                    marginBottom: '0.55rem',
+                  }}>
+                    {bio.firstName}
+                    <br />
+                    {bio.lastName}
+                  </div>
+
+                  {/* Title */}
+                  <div style={{
+                    fontFamily: mono, fontSize: '0.68rem', textTransform: 'uppercase',
+                    letterSpacing: '0.2em', color: inkDim, fontWeight: 400,
+                    marginBottom: '1rem',
+                  }}>
+                    {bio.title}
+                  </div>
+
+                  {/* Decorative wavy divider */}
+                  <svg width="100%" height="14" viewBox="0 0 400 14" preserveAspectRatio="none"
+                    style={{ display: 'block', marginBottom: '1rem', opacity: 0.2 }}>
+                    <path d="M0,7 Q25,1 50,7 Q75,13 100,7 Q125,1 150,7 Q175,13 200,7 Q225,1 250,7 Q275,13 300,7 Q325,1 350,7 Q375,13 400,7"
+                      fill="none" stroke={ink} strokeWidth="1.5" />
+                  </svg>
+
+                  <SectionHeader index="01" title="Operational History" />
+                </>
+              ) : (
+                <SectionHeader index="01" title="Op. History cont." />
+              )}
+              {pageExp.map((exp, i) => (
+                <ExperienceItem key={exp.id} exp={exp} index={precedingCount + i} />
+              ))}
+            </main>
           </div>
-
-          {/* Title */}
-          <div style={{
-            fontFamily: mono, fontSize: '0.68rem', textTransform: 'uppercase',
-            letterSpacing: '0.2em', color: inkDim, fontWeight: 400,
-            marginBottom: '1rem',
-          }}>
-            {bio.title}
-          </div>
-
-          {/* Decorative wavy divider */}
-          <svg width="100%" height="14" viewBox="0 0 400 14" preserveAspectRatio="none"
-            style={{ display: 'block', marginBottom: '1rem', opacity: 0.2 }}>
-            <path d="M0,7 Q25,1 50,7 Q75,13 100,7 Q125,1 150,7 Q175,13 200,7 Q225,1 250,7 Q275,13 300,7 Q325,1 350,7 Q375,13 400,7"
-              fill="none" stroke={ink} strokeWidth="1.5" />
-          </svg>
-
-          {/* Experience */}
-          <SectionHeader index="01" title="Operational History" />
-          {pageOneExp.map((exp, i) => (
-            <ExperienceItem key={exp.id} exp={exp} index={i} />
-          ))}
-        </main>
-      </div>
-
-      {/* ══ PAGE 2 ══ */}
-      {hasPage2 && (
-        <div
-          className="cv-page mx-auto"
-          style={{ ...pageStyle, ...gridBg, backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm', position: 'relative' }}
-        >
-          <Corners />
-          {sidebarCompact('02')}
-          <main style={{ flex: 1, minWidth: 0 }}>
-            <SectionHeader index="01" title="Op. History cont." />
-            {pageTwoExp.map((exp, i) => (
-              <ExperienceItem key={exp.id} exp={exp} index={pageOneExp.length + i} />
-            ))}
-          </main>
-        </div>
-      )}
-
-      {/* ══ PAGE 3 ══ */}
-      {hasPage3 && (
-        <div
-          className="cv-page mx-auto"
-          style={{ ...pageStyle, ...gridBg, backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm', position: 'relative' }}
-        >
-          <Corners />
-          {sidebarCompact('03')}
-          <main style={{ flex: 1, minWidth: 0 }}>
-            <SectionHeader index="01" title="Op. History cont." />
-            {pageThreeExp.map((exp, i) => (
-              <ExperienceItem key={exp.id} exp={exp} index={pageOneExp.length + pageTwoExp.length + i} />
-            ))}
-          </main>
-        </div>
-      )}
+        )
+      })}
     </div>
   )
 }

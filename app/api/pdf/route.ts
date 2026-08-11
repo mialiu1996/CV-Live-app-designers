@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { CVData } from '@/lib/cv-types'
-import { getBrowser, generateCVHTML } from '@/lib/pdf-utils'
+import { getBrowser, generateCVHTML, estimatePageBreaks } from '@/lib/pdf-utils'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -15,12 +15,17 @@ export async function POST(request: NextRequest) {
 
   let browser
   try {
-    const html = await generateCVHTML(cvData)
-
     browser = await getBrowser()
     const page = await browser.newPage()
-
     await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 })
+
+    // Measure real rendered heights first so long experience entries never
+    // overflow past A4's 297mm and get force-split by Chrome mid-content
+    // (the headerless, no-margin "orphan" page bug) — see estimatePageBreaks.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const pageBreaks = await estimatePageBreaks(cvData, page as any)
+
+    const html = await generateCVHTML(cvData, { pageBreaks })
     await page.setContent(html, { waitUntil: 'networkidle0' })
 
     // Wait for fonts to be ready
