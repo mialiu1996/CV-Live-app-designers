@@ -62,7 +62,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
             ({exp.company})
           </span>
         </div>
-        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'nowrap' }}>
+        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'var(--cv-text-wrap, nowrap)' }}>
           REF-{String(index + 1).padStart(3, '0')}
         </span>
       </div>
@@ -83,7 +83,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
       {exp.description && (
         <DescriptionRenderer
           text={exp.description}
-          style={{ fontSize: '0.72rem', lineHeight: 1.6, color: inkDim, maxWidth: '94%' }}
+          style={{ fontSize: 'var(--cv-body-size, 0.72rem)', lineHeight: 1.6, color: inkDim, maxWidth: 'var(--cv-description-width, 94%)' }}
         />
       )}
 
@@ -100,7 +100,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
         )}
         {exp.caseStudyUrl && (
           <a href={ensureHttp(exp.caseStudyUrl)} target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', color: inkDim, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.58rem', color: inkDim, textDecoration: 'none', whiteSpace: 'var(--cv-text-wrap, nowrap)' }}>
             CASE STUDY ↗
           </a>
         )}
@@ -125,7 +125,7 @@ export function ActiveLedgerTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   return (
@@ -133,7 +133,7 @@ export function ActiveLedgerTheme({ data, context }: Props) {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: context.isPdfRender ? '0' : '2rem',
+        gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)',
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
         WebkitFontSmoothing: 'antialiased',
       }}
@@ -146,19 +146,18 @@ export function ActiveLedgerTheme({ data, context }: Props) {
           return (
             <div
               key={pageIndex}
-              className="cv-page mx-auto"
+              className="cv-page cv-columns mx-auto"
               style={{
                 ...pageStyle(pageIndex),
                 backgroundColor: bg,
                 color: ink,
-                padding: '10mm',
+                padding: 'var(--cv-page-padding, 10mm)',
                 display: 'flex',
-                flexDirection: 'row',
-                gap: '8mm',
+                gap: 'var(--cv-column-gap, 8mm)',
               }}
             >
               {/* Sidebar */}
-              <aside style={{ width: '52mm', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <aside style={{ width: 'var(--cv-sidebar-width, 52mm)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* Name */}
                 <div
                   style={{
@@ -305,7 +304,7 @@ export function ActiveLedgerTheme({ data, context }: Props) {
           <div
             key={pageIndex}
             className="cv-page mx-auto"
-            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `1px solid ${border}`, paddingBottom: '1rem', marginBottom: '2rem' }}>
               <span style={{ fontSize: '1rem', fontWeight: 500, letterSpacing: '-0.01em' }}>{fullName}</span>

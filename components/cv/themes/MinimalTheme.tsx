@@ -67,7 +67,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
             ({exp.company})
           </span>
         </div>
-        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'nowrap', marginTop: '0.2rem' }}>
+        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'var(--cv-text-wrap, nowrap)', marginTop: '0.2rem' }}>
           REF-{String(index + 1).padStart(3, '0')}
         </span>
       </div>
@@ -88,7 +88,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
       {exp.description && (
         <DescriptionRenderer
           text={exp.description}
-          style={{ fontSize: '0.75rem', lineHeight: 1.6, color: '#52525b', marginBottom: '0.55rem', maxWidth: '94%' }}
+          style={{ fontSize: 'var(--cv-body-size, 0.75rem)', lineHeight: 1.6, color: '#52525b', marginBottom: '0.55rem', maxWidth: 'var(--cv-description-width, 94%)' }}
         />
       )}
 
@@ -103,7 +103,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
         )}
         {exp.caseStudyUrl && (
           <a href={ensureHttp(exp.caseStudyUrl)} target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: ink, textDecoration: 'none', whiteSpace: 'nowrap', borderBottom: `1px solid ${inkMuted}` }}>
+            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: ink, textDecoration: 'none', whiteSpace: 'var(--cv-text-wrap, nowrap)', borderBottom: `1px solid ${inkMuted}` }}>
             CASE STUDY ↗
           </a>
         )}
@@ -126,11 +126,11 @@ export function MinimalTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : '2rem', fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', WebkitFontSmoothing: 'antialiased' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)', fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif', WebkitFontSmoothing: 'antialiased' }}>
 
       {pages.map((pageExp, pageIndex) => {
         const isFirstPage = pageIndex === 0
@@ -140,11 +140,11 @@ export function MinimalTheme({ data, context }: Props) {
           return (
             <div
               key={pageIndex}
-              className="cv-page mx-auto shadow-sm"
-              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm' }}
+              className="cv-page cv-columns mx-auto shadow-sm"
+              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)', display: 'flex', gap: 'var(--cv-column-gap, 8mm)' }}
             >
               {/* Sidebar */}
-              <aside style={{ width: '52mm', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <aside style={{ width: 'var(--cv-sidebar-width, 52mm)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* Name */}
                 <div>
                   <div
@@ -295,7 +295,7 @@ export function MinimalTheme({ data, context }: Props) {
               ...pageStyle(pageIndex),
               backgroundColor: bg,
               color: ink,
-              padding: '10mm',
+              padding: 'var(--cv-page-padding, 10mm)',
               display: 'flex',
               flexDirection: 'column',
               gap: '2rem',

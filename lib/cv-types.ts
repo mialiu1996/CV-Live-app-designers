@@ -1,4 +1,6 @@
-export type ThemeId = 'minimal' | 'active-ledger' | 'dark' | 'broadsheet' | 'warm-sidebar' | 'typewriter'
+import type { CV_THEMES } from './cv-themes'
+
+export type ThemeId = (typeof CV_THEMES)[number]['id']
 
 export interface CVRenderContext {
   mode: 'web' | 'pdf'

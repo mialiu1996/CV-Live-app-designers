@@ -1,4 +1,7 @@
-import { CVData, CVRenderContext } from './cv-types'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { getCVThemeBackground } from './cv-themes'
+import type { CVData, CVRenderContext } from './cv-types'
 
 // Minimal shape shared by puppeteer's and puppeteer-core's Page/Browser —
 // avoids coupling this module to whichever package getBrowser() happened to
@@ -27,16 +30,6 @@ export async function getBrowser() {
   })
 }
 
-// Must match the backgroundColor used on each page div inside the theme component
-const THEME_BG: Record<string, string> = {
-  'minimal': '#ffffff',
-  'dark': '#050505',
-  'active-ledger': '#ffffff',
-  'broadsheet': '#F2F1EB',
-  'typewriter': '#FAFAF8',
-  'warm-sidebar': '#F7F4EE',
-}
-
 export async function generateCVHTML(
   cvData: CVData,
   contextOverrides?: Partial<CVRenderContext>
@@ -48,7 +41,8 @@ export async function generateCVHTML(
   const context: CVRenderContext = { mode: 'pdf', isPdfRender: true, ...contextOverrides }
   const element = React.createElement(CVRenderer, { data: cvData, context })
   const cvHtml = renderToStaticMarkup(element)
-  const pageBg = THEME_BG[cvData.theme] ?? '#ffffff'
+  const pageBg = getCVThemeBackground(cvData.theme)
+  const fontFaces = cvData.theme === 'academic' ? await academicFontFaces() : ''
 
   return `<!DOCTYPE html>
 <html>
@@ -56,6 +50,7 @@ export async function generateCVHTML(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
+    ${fontFaces}
     @page { size: A4; margin: 0; }
     * {
       -webkit-print-color-adjust: exact !important;
@@ -82,6 +77,21 @@ export async function generateCVHTML(
 </head>
 <body>${cvHtml}</body>
 </html>`
+}
+
+async function academicFontFaces() {
+  const [regular, bold, italic] = await Promise.all([
+    readFile(join(process.cwd(), 'app/fonts/liberation-serif/LiberationSerif-Regular.ttf')),
+    readFile(join(process.cwd(), 'app/fonts/liberation-serif/LiberationSerif-Bold.ttf')),
+    readFile(join(process.cwd(), 'app/fonts/liberation-serif/LiberationSerif-Italic.ttf')),
+  ])
+  return [
+    { font: regular, weight: 400, style: 'normal' },
+    { font: bold, weight: 700, style: 'normal' },
+    { font: italic, weight: 400, style: 'italic' },
+  ].map(({ font, weight, style }) =>
+    `@font-face { font-family: "CV Roman"; font-weight: ${weight}; font-style: ${style}; src: url(data:font/ttf;base64,${font.toString('base64')}) format("truetype"); }`
+  ).join('\n')
 }
 
 /**

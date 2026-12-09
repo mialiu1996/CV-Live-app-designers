@@ -50,7 +50,7 @@ export function SkillsForm() {
       <div className="flex gap-2">
         <input
           type="text"
-          className="flex-1 bg-white border border-zinc-200 rounded px-3 py-2 text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-300 transition-colors"
+          className="min-w-0 flex-1 bg-white border border-zinc-200 rounded px-3 py-2 text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-300 transition-colors"
           value={input}
           placeholder="Type skill, press Enter or comma"
           onChange={(e) => {

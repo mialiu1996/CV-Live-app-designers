@@ -13,16 +13,15 @@ const inputStyle: React.CSSProperties = {
   backgroundColor: 'rgba(255,255,255,0.65)',
   border: `1.5px solid rgba(10,10,180,0.25)`,
   padding: '10px 12px',
-  fontSize: 13,
+  fontSize: 'var(--auth-input-size, 13px)',
   color: BLUE,
-  outline: 'none',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
   borderRadius: 0,
 }
 
 const pageStyle: React.CSSProperties = {
-  minHeight: '100vh',
+  minHeight: '100dvh',
   backgroundColor: BG,
   backgroundImage: `
     linear-gradient(to right, ${GRID} 1px, transparent 1px),
@@ -86,7 +85,7 @@ export default function SignUpPage() {
 
   if (sent) {
     return (
-      <div style={pageStyle}>
+      <div className="auth-page" style={pageStyle}>
         <header
           style={{
             height: 48,
@@ -144,7 +143,7 @@ export default function SignUpPage() {
             </h1>
             <p style={{ fontSize: 12, opacity: 0.65, lineHeight: 1.7, margin: 0 }}>
               We sent a confirmation link to{' '}
-              <span style={{ fontWeight: 700 }}>{email}</span>.
+              <span className="break-all" style={{ fontWeight: 700 }}>{email}</span>.
               <br />
               Click it to activate your account.
             </p>
@@ -155,7 +154,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <div style={pageStyle}>
+    <div className="auth-page" style={pageStyle}>
       {/* Nav */}
       <header
         style={{
@@ -213,7 +212,7 @@ export default function SignUpPage() {
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* Name row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="auth-names">
               <div>
                 <label
                   htmlFor="firstName"

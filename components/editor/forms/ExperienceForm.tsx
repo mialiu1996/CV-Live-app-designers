@@ -89,7 +89,7 @@ function ExperienceCard({
     <div className={`border rounded-lg overflow-hidden transition-opacity ${exp.hidden ? 'border-zinc-200 opacity-50' : 'border-zinc-200'}`}>
       {/* Header */}
       <div
-        className="flex items-center gap-2 px-3 py-2.5 bg-zinc-50 cursor-pointer hover:bg-zinc-100 transition-colors"
+        className="flex items-center gap-2 px-3 py-2.5 max-[440px]:flex-wrap bg-zinc-50 cursor-pointer hover:bg-zinc-100 transition-colors"
         onClick={() => setOpen(!open)}
       >
         <ChevronRight
@@ -102,9 +102,10 @@ function ExperienceCard({
           </p>
           <p className="text-[11px] text-zinc-500 truncate">{exp.company} · {exp.startDate} – {exp.endDate}</p>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 flex-shrink-0 max-[440px]:basis-full max-[440px]:justify-end [&>button]:grid [&>button]:place-items-center">
           <button
             onClick={(e) => { e.stopPropagation(); onMoveUp() }}
+            aria-label="Move experience up"
             disabled={index === 0}
             className="p-1 text-zinc-400 hover:text-zinc-700 disabled:opacity-30 transition-colors"
           >
@@ -112,6 +113,7 @@ function ExperienceCard({
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onMoveDown() }}
+            aria-label="Move experience down"
             disabled={index === total - 1}
             className="p-1 text-zinc-400 hover:text-zinc-700 disabled:opacity-30 transition-colors"
           >
@@ -120,11 +122,13 @@ function ExperienceCard({
           <button
             onClick={(e) => { e.stopPropagation(); onToggleHidden() }}
             className="p-1 text-zinc-400 hover:text-zinc-700 transition-colors"
+            aria-label={exp.hidden ? 'Show on CV' : 'Hide from CV'}
             title={exp.hidden ? 'Show on CV' : 'Hide from CV'}
           >
             {exp.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
           </button>
           <button
+            aria-label="Remove experience"
             onClick={(e) => { e.stopPropagation(); onRemove() }}
             className="p-1 text-zinc-400 hover:text-red-500 transition-colors"
           >

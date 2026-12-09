@@ -1,0 +1,219 @@
+.home {
+  --gutter: 48px;
+  --inset: 40px;
+  background-position: var(--gutter) 28px;
+}
+
+.columnLabels {
+  overflow: hidden;
+}
+
+.gutter {
+  flex: 0 0 var(--gutter);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.nav {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 10;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+}
+
+.version {
+  padding: 80px var(--inset) 0;
+}
+
+.hero {
+  padding: 8px var(--inset) 0 calc(var(--inset) - 4px);
+}
+
+.headline {
+  font-size: clamp(80px, 11vw, 160px);
+}
+
+.pitch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px clamp(32px, 6.25vw, 80px);
+  border-top: 1px solid rgba(10, 10, 180, 0.2);
+  margin-top: 32px;
+  padding: 40px clamp(var(--inset), calc(100vw - 920px), 360px) 32px var(--inset);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.action {
+  padding: 10px 20px;
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  align-content: start;
+}
+
+.features {
+  padding-inline: var(--inset);
+  margin-top: 8px;
+}
+
+.featureHeader,
+.featureRow {
+  display: grid;
+  grid-template-columns: 80px minmax(120px, 200px) minmax(0, 1fr) 100px;
+  gap: 0 24px;
+}
+
+.featureDescription {
+  font-size: 12px;
+}
+
+.systemFooter {
+  padding: 48px var(--inset);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+}
+
+.footerSections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 40px;
+  padding: 40px var(--inset);
+  overflow-wrap: anywhere;
+}
+
+.copyright {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px var(--inset);
+}
+
+@media (max-width: 820px) {
+  .home {
+    --gutter: 24px;
+    --inset: 24px;
+  }
+
+  .featureHeader,
+  .featureRow {
+    grid-template-columns: 50px minmax(100px, 150px) minmax(0, 1fr) 66px;
+    column-gap: 16px;
+  }
+
+  .footerSections {
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home {
+    --gutter: 12px;
+    --inset: 16px;
+  }
+
+  .nav {
+    position: static;
+    flex-flow: row wrap;
+    gap: 6px;
+    padding: 12px var(--inset) 0;
+  }
+
+  .navLink {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 6px;
+    text-align: center;
+  }
+
+  .navIndex {
+    display: none;
+  }
+
+  .version {
+    padding-top: 28px;
+  }
+
+  .headline {
+    font-size: clamp(36px, 16vw, 80px);
+  }
+
+  .pitch {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px 12px;
+    margin-top: 24px;
+  }
+
+  .action {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  .featureHeader {
+    display: none;
+  }
+
+  .features {
+    border-top: 1px solid rgba(10, 10, 180, 0.2);
+  }
+
+  .featureRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .featureRow > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .featureRow > :last-child {
+    grid-area: 2 / 2;
+  }
+
+  .featureDescription {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .footerSections {
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    padding-block: 24px;
+  }
+
+  .footerSections a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .systemFooter {
+    padding-block: 32px;
+  }
+}

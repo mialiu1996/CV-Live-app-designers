@@ -135,7 +135,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
             {exp.company}
           </span>
         </div>
-        <span style={{ fontFamily: mono, fontSize: '0.58rem', color: inkDim, whiteSpace: 'nowrap' }}>
+        <span style={{ fontFamily: mono, fontSize: '0.58rem', color: inkDim, whiteSpace: 'var(--cv-text-wrap, nowrap)' }}>
           {period}
         </span>
       </div>
@@ -160,7 +160,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
       {exp.description && (
         <DescriptionRenderer
           text={exp.description}
-          style={{ fontFamily: mono, fontSize: '0.65rem', lineHeight: 1.72, color: ink, marginLeft: '1rem', marginBottom: '0.25rem' }}
+          style={{ fontFamily: mono, fontSize: 'var(--cv-body-size, 0.65rem)', lineHeight: 1.72, color: ink, marginLeft: '1rem', marginBottom: '0.25rem' }}
         />
       )}
 
@@ -188,7 +188,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
         )}
         {exp.caseStudyUrl && (
           <a href={ensureHttp(exp.caseStudyUrl)} target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: mono, fontSize: '0.52rem', color: ink, textDecoration: 'none', fontWeight: 900, whiteSpace: 'nowrap', letterSpacing: '0.05em' }}>
+            style={{ fontFamily: mono, fontSize: '0.52rem', color: ink, textDecoration: 'none', fontWeight: 900, whiteSpace: 'var(--cv-text-wrap, nowrap)', letterSpacing: '0.05em' }}>
             {'>'} CASE STUDY ↗
           </a>
         )}
@@ -230,15 +230,15 @@ export function BroadsheetTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   /* ── Full sidebar (page 1) ── */
   const sidebar = (
     <aside style={{
-      width: '56mm', flexShrink: 0,
-      borderRight: `1.5px solid ${ink}`,
-      paddingRight: '5mm',
+      width: 'var(--cv-sidebar-width, 56mm)', flexShrink: 0,
+      borderRight: `var(--cv-sidebar-rule, 1.5px) solid ${ink}`,
+      paddingRight: 'var(--cv-sidebar-inset, 5mm)',
       display: 'flex', flexDirection: 'column',
     }}>
       {/* APPROVED stamp */}
@@ -339,9 +339,9 @@ export function BroadsheetTheme({ data, context }: Props) {
   /* ── Compact sidebar (pages 2+) ── */
   const sidebarCompact = (pageNum: string) => (
     <aside style={{
-      width: '56mm', flexShrink: 0,
-      borderRight: `1.5px solid ${ink}`,
-      paddingRight: '5mm',
+      width: 'var(--cv-sidebar-width, 56mm)', flexShrink: 0,
+      borderRight: `var(--cv-sidebar-rule, 1.5px) solid ${ink}`,
+      paddingRight: 'var(--cv-sidebar-inset, 5mm)',
     }}>
       <div style={{ fontFamily: mono, fontSize: '0.6rem', fontWeight: 700, color: ink }}>
         {bio.lastName.toUpperCase()}-CV-001
@@ -356,7 +356,7 @@ export function BroadsheetTheme({ data, context }: Props) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column',
-      gap: context.isPdfRender ? '0' : '2rem',
+      gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)',
       fontFamily: mono, WebkitFontSmoothing: 'antialiased',
     }}>
 
@@ -368,18 +368,18 @@ export function BroadsheetTheme({ data, context }: Props) {
         return (
           <div
             key={pageIndex}
-            className="cv-page mx-auto"
-            style={{ ...pageStyle(pageIndex), ...gridBg, backgroundColor: bg, color: ink, padding: '10mm', display: 'flex', flexDirection: 'row', gap: '8mm', position: 'relative' }}
+            className="cv-page cv-columns mx-auto"
+            style={{ ...pageStyle(pageIndex), ...gridBg, backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)', display: 'flex', gap: 'var(--cv-column-gap, 8mm)', position: 'relative' }}
           >
             <Corners />
             {isFirstPage ? sidebar : sidebarCompact(pageNum)}
 
-            <main style={{ flex: 1, minWidth: 0 }}>
+            <main style={{ flex: 1, minWidth: 0, order: isFirstPage ? 'var(--cv-broadsheet-main-order, 0)' : undefined }}>
               {isFirstPage ? (
                 <>
                   {/* Name hero */}
                   <div style={{
-                    fontFamily: mono, fontSize: '3rem', fontWeight: 900,
+                    fontFamily: mono, fontSize: 'var(--cv-broadsheet-name-size, 3rem)', fontWeight: 900,
                     textTransform: 'uppercase', letterSpacing: '0.07em',
                     lineHeight: 0.88, color: ink, wordBreak: 'break-word',
                     marginBottom: '0.55rem',

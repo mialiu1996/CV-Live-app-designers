@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { CV_THEMES } from '@/lib/cv-themes'
+import styles from './home.module.css'
 
 const COLS = [
   'A','B','C','D','E','F','G','H','I','J','K','L','M',
@@ -49,6 +51,7 @@ const GRID = 'rgba(10, 10, 180, 0.12)'
 export default function Home() {
   return (
     <div
+      className={styles.home}
       style={{
         backgroundColor: BG,
         backgroundImage: `
@@ -56,14 +59,14 @@ export default function Home() {
           linear-gradient(to bottom, ${GRID} 1px, transparent 1px)
         `,
         backgroundSize: '40px 40px',
-        backgroundPosition: '48px 28px',
         color: BLUE,
         fontFamily: 'var(--font-inter), Inter, sans-serif',
-        overflowX: 'hidden',
       }}
     >
       {/* ── Column label header ───────────────────────────────────── */}
       <div
+        className={styles.columnLabels}
+        aria-hidden="true"
         style={{
           position: 'sticky',
           top: 0,
@@ -77,9 +80,8 @@ export default function Home() {
       >
         {/* corner */}
         <div
+          className={styles.gutter}
           style={{
-            width: 48,
-            minWidth: 48,
             borderRight: `1px solid rgba(10,10,180,0.2)`,
           }}
         />
@@ -109,61 +111,45 @@ export default function Home() {
       <div style={{ display: 'flex' }}>
         {/* Row label spacer — fixed width, no fixed height */}
         <div
+          className={styles.gutter}
           style={{
-            width: 48,
-            minWidth: 48,
             borderRight: `1px solid rgba(10,10,180,0.2)`,
-            flexShrink: 0,
           }}
         />
 
         {/* ── Content ──────────────────────────────────────────────── */}
-        <div style={{ flex: 1, position: 'relative', paddingBottom: 0 }}>
+        <div className={styles.content}>
 
           {/* Navigation — top right */}
-          <nav
-            style={{
-              position: 'absolute',
-              top: 8,
-              right: 24,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 3,
-              zIndex: 10,
-            }}
-          >
+          <nav className={styles.nav}>
             {[
-              { label: 'BUILD YOUR CV  [A]', href: '/auth/sign-up' },
-              { label: 'SIGN IN  [B]', href: '/auth/sign-in' },
-              { label: 'GIVE FEEDBACK  [C]', href: 'mailto:hello@cv.live' },
-            ].map(({ label, href }) => (
+              { label: 'BUILD YOUR CV', index: 'A', href: '/auth/sign-up' },
+              { label: 'SIGN IN', index: 'B', href: '/auth/sign-in' },
+              { label: 'GIVE FEEDBACK', index: 'C', href: 'mailto:hello@cv.live' },
+            ].map(({ label, index, href }) => (
               <Link
                 key={label}
                 href={href}
                 style={{
-                  display: 'block',
                   border: `1.5px solid ${BLUE}`,
-                  padding: '5px 12px',
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: '0.1em',
                   color: BLUE,
                   textDecoration: 'none',
                   backgroundColor: 'transparent',
-                  whiteSpace: 'nowrap',
                 }}
-                className="home-nav-link"
+                className={styles.navLink}
               >
-                {label}
+                <span>{label}<span className={styles.navIndex} aria-hidden="true"> [{index}]</span></span>
               </Link>
             ))}
           </nav>
 
           {/* Version badge — rows 3-4 */}
           <div
+            className={styles.version}
             style={{
-              paddingTop: 80,
-              paddingLeft: 40,
               fontSize: 10,
               fontWeight: 600,
               letterSpacing: '0.15em',
@@ -174,17 +160,10 @@ export default function Home() {
           </div>
 
           {/* ── Hero headline — rows 5-12 ──────────────────────── */}
-          <div
-            style={{
-              paddingLeft: 36,
-              paddingTop: 8,
-              paddingRight: 320,
-              overflow: 'hidden',
-            }}
-          >
+          <div className={styles.hero}>
             <h1
+              className={styles.headline}
               style={{
-                fontSize: 'clamp(80px, 11vw, 160px)',
                 fontWeight: 900,
                 lineHeight: 0.88,
                 letterSpacing: '-0.03em',
@@ -201,19 +180,7 @@ export default function Home() {
           </div>
 
           {/* ── Tagline + pitch — rows 13-18 ─────────────────── */}
-          <div
-            style={{
-              paddingLeft: 40,
-              paddingTop: 40,
-              paddingRight: 360,
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '0 80px',
-              borderTop: `1px solid rgba(10,10,180,0.2)`,
-              marginTop: 32,
-              paddingBottom: 32,
-            }}
-          >
+          <div className={styles.pitch}>
             <div>
               <p
                 style={{
@@ -228,7 +195,7 @@ export default function Home() {
                 Download a perfect A4 PDF whenever you need.
                 No design skills. No attachments. No drama.
               </p>
-              <div style={{ display: 'flex', gap: 12, marginTop: 28 }}>
+              <div className={styles.actions}>
                 <Link
                   href="/auth/sign-up"
                   style={{
@@ -237,53 +204,46 @@ export default function Home() {
                     gap: 8,
                     backgroundColor: BLUE,
                     color: BG,
-                    padding: '10px 20px',
                     fontSize: 12,
                     fontWeight: 700,
                     letterSpacing: '0.1em',
                     textDecoration: 'none',
                     border: `1.5px solid ${BLUE}`,
                   }}
-                  className="home-cta-primary"
+                  className={styles.action}
                 >
                   START BUILDING →
                 </Link>
                 <Link
-                  href="/auth/sign-in"
+                  href="/demo/editor"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 8,
                     backgroundColor: 'transparent',
                     color: BLUE,
-                    padding: '10px 20px',
                     fontSize: 12,
                     fontWeight: 700,
                     letterSpacing: '0.1em',
                     textDecoration: 'none',
                     border: `1.5px solid ${BLUE}`,
                   }}
-                  className="home-cta-secondary"
+                  className={styles.action}
                 >
-                  SIGN IN
+                  TRY DEMO
                 </Link>
               </div>
             </div>
 
             {/* Status columns */}
             <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '0 24px',
-                alignContent: 'start',
-              }}
+              className={styles.statusGrid}
             >
               {[
                 { label: 'STATUS', value: 'Free · Open Beta' },
                 { label: 'FORMAT', value: 'A4 PDF + Live URL' },
                 { label: 'ACCOUNT', value: 'Required to save' },
-                { label: 'TEMPLATES', value: '3 themes included' },
+                { label: 'TEMPLATES', value: `${CV_THEMES.length} themes included` },
               ].map(({ label, value }) => (
                 <div key={label} style={{ paddingBottom: 16 }}>
                   <div
@@ -304,19 +264,11 @@ export default function Home() {
           </div>
 
           {/* ── Feature table ─────────────────────────────────── */}
-          <div
-            style={{
-              paddingLeft: 40,
-              paddingRight: 40,
-              marginTop: 8,
-            }}
-          >
+          <div className={styles.features}>
             {/* Table header */}
             <div
+              className={styles.featureHeader}
               style={{
-                display: 'grid',
-                gridTemplateColumns: '80px 200px 1fr 100px',
-                gap: '0 24px',
                 padding: '10px 0',
                 borderTop: `1.5px solid ${BLUE}`,
                 borderBottom: `1px solid rgba(10,10,180,0.3)`,
@@ -340,10 +292,8 @@ export default function Home() {
             {FEATURES.map(({ ref, feature, description, status }) => (
               <div
                 key={ref}
+                className={styles.featureRow}
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '80px 200px 1fr 100px',
-                  gap: '0 24px',
                   padding: '14px 0',
                   borderBottom: `1px solid rgba(10,10,180,0.12)`,
                   alignItems: 'start',
@@ -361,7 +311,7 @@ export default function Home() {
                   {ref}
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 700 }}>{feature}</div>
-                <div style={{ fontSize: 12, lineHeight: 1.5, opacity: 0.75 }}>
+                <div className={styles.featureDescription} style={{ lineHeight: 1.5, opacity: 0.75 }}>
                   {description}
                 </div>
                 <div
@@ -382,10 +332,8 @@ export default function Home() {
 
           {/* ── System footer ─────────────────────────────────── */}
           <div
+            className={styles.systemFooter}
             style={{
-              paddingLeft: 40,
-              paddingTop: 48,
-              paddingBottom: 48,
               fontSize: 9,
               fontWeight: 600,
               letterSpacing: '0.12em',
@@ -403,23 +351,13 @@ export default function Home() {
 
       {/* ── Founder footer ──────────────────────────────────────── */}
       <div
-        style={{
-          borderTop: `1.5px solid ${BLUE}`,
-          display: 'grid',
-          gridTemplateColumns: '48px 1fr',
-        }}
+        className={styles.footer}
+        style={{ borderTop: `1.5px solid ${BLUE}` }}
       >
         {/* row label spacer */}
         <div style={{ borderRight: `1px solid rgba(10,10,180,0.2)` }} />
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: '0 40px',
-            padding: '40px 40px 40px 40px',
-          }}
-        >
+        <div className={styles.footerSections}>
           {/* Contact */}
           <div>
             <div
@@ -512,19 +450,13 @@ export default function Home() {
 
       {/* ── Copyright bar ───────────────────────────────────────── */}
       <div
-        style={{
-          borderTop: `1px solid rgba(10,10,180,0.2)`,
-          display: 'grid',
-          gridTemplateColumns: '48px 1fr',
-        }}
+        className={styles.footer}
+        style={{ borderTop: `1px solid rgba(10,10,180,0.2)` }}
       >
         <div style={{ borderRight: `1px solid rgba(10,10,180,0.2)` }} />
         <div
+          className={styles.copyright}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 40px',
             fontSize: 9,
             fontWeight: 600,
             letterSpacing: '0.12em',

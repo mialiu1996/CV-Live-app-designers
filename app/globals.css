@@ -2,6 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "CV Roman";
+  font-style: normal;
+  font-weight: 400;
+  src: url("./fonts/liberation-serif/LiberationSerif-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CV Roman";
+  font-style: normal;
+  font-weight: 700;
+  src: url("./fonts/liberation-serif/LiberationSerif-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CV Roman";
+  font-style: italic;
+  font-weight: 400;
+  src: url("./fonts/liberation-serif/LiberationSerif-Italic.ttf") format("truetype");
+  font-display: swap;
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -50,5 +74,70 @@ body {
 @media print {
   body {
     background: transparent;
+  }
+}
+
+.auth-page input:focus-visible {
+  outline: 2px solid #1111cc;
+  outline-offset: 2px;
+}
+
+.auth-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .auth-page {
+    --auth-input-size: 16px;
+  }
+
+  .auth-page :is(input, button) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-names {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen {
+  .cv-web {
+    --cv-skill-wrap: normal;
+    container: cv / inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  @container cv (max-width: 620px) {
+    .cv-web > div {
+      --cv-page-gap: 1rem;
+    }
+
+    .cv-web .cv-columns {
+      flex-direction: column;
+    }
+
+    .cv-web .cv-page {
+      --cv-page-height: auto;
+      --cv-page-padding: clamp(16px, 5cqi, 30px);
+      --cv-column-gap: 1.5rem;
+      --cv-sidebar-width: 100%;
+      --cv-sidebar-inset: 0px;
+      --cv-sidebar-rule: 0px;
+      --cv-text-wrap: normal;
+      --cv-date-shrink: 1;
+      --cv-description-width: 100%;
+      --cv-body-size: 0.9375rem;
+      --cv-broadsheet-main-order: -1;
+      --cv-broadsheet-name-size: clamp(2rem, 11cqi, 3rem);
+      --cv-typewriter-name-size: clamp(2.5rem, 12cqi, 4rem);
+      --cv-typewriter-contact-alignment: flex-start;
+      --cv-academic-name-size: clamp(1.95rem, 8cqi, 2.85rem);
+      --cv-apple-name-size: clamp(2.15rem, 9cqi, 3.2rem);
+      --cv-spotify-name-size: clamp(2.4rem, 10cqi, 3.75rem);
+    }
   }
 }

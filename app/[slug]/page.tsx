@@ -24,25 +24,25 @@ export default async function CVPage({ params }: Props) {
   const cv = cvRow.cv_data
 
   return (
-    <main className="min-h-screen py-12 px-4" style={{ backgroundColor: '#f0f0ee' }}>
+    <main className="min-h-screen px-3 py-4 sm:px-4 sm:py-12" style={{ backgroundColor: '#f0f0ee' }}>
       {/* Top bar */}
-      <div className="max-w-[210mm] mx-auto mb-6 flex items-center justify-between">
+      <div className="max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
         <Link
           href="/"
-          className="text-xs font-mono text-zinc-400 hover:text-zinc-700 transition-colors tracking-widest uppercase"
+          className="inline-flex min-h-11 items-center text-xs font-mono text-zinc-500 sm:min-h-0 hover:text-zinc-700 transition-colors tracking-widest uppercase"
         >
           CV.live
         </Link>
         <DownloadPDFButton
           cvData={cv}
-          className="text-xs font-mono text-zinc-500 hover:text-zinc-900 disabled:opacity-50 transition-colors tracking-wider uppercase border border-zinc-300 hover:border-zinc-600 px-3 py-1.5 rounded-sm cursor-pointer"
+          className="min-h-11 text-xs font-mono text-zinc-500 sm:min-h-0 hover:text-zinc-900 disabled:opacity-50 transition-colors tracking-wider uppercase border border-zinc-300 hover:border-zinc-600 px-3 py-1.5 rounded-sm cursor-pointer"
         />
       </div>
 
       <CVRenderer data={cv} context={{ mode: 'web', isPdfRender: false }} />
 
       <div className="max-w-[210mm] mx-auto mt-6 text-center">
-        <p className="text-xs text-zinc-400 font-mono">cv.live/{params.slug}</p>
+        <p className="break-all text-xs text-zinc-500 font-mono">cv.live/{params.slug}</p>
       </div>
     </main>
   )

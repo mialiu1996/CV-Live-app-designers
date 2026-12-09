@@ -27,7 +27,7 @@ export function SkillPill({ label, variant = 'outlined', size = 'xs' }: SkillPil
         letterSpacing: '0.04em',
         textTransform: 'uppercase',
         fontFamily: 'inherit',
-        whiteSpace: 'nowrap',
+        whiteSpace: 'var(--cv-skill-wrap, nowrap)',
       }}
     >
       {label}

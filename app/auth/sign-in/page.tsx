@@ -14,9 +14,8 @@ const inputStyle: React.CSSProperties = {
   backgroundColor: 'rgba(255,255,255,0.65)',
   border: `1.5px solid rgba(10,10,180,0.25)`,
   padding: '10px 12px',
-  fontSize: 13,
+  fontSize: 'var(--auth-input-size, 13px)',
   color: BLUE,
-  outline: 'none',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
   borderRadius: 0,
@@ -77,8 +76,9 @@ function SignInForm() {
 
   return (
     <div
+      className="auth-page"
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         backgroundColor: BG,
         backgroundImage: `
           linear-gradient(to right, ${GRID} 1px, transparent 1px),
@@ -144,6 +144,12 @@ function SignInForm() {
                 Create one free
               </Link>
             </p>
+            <Link
+              href="/demo/editor"
+              className="inline-flex min-h-11 items-center text-xs font-bold underline underline-offset-4"
+            >
+              Try the editor without an account
+            </Link>
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

@@ -67,7 +67,7 @@ function ExperienceBlock({ exp, index }: { exp: CVExperience; index: number }) {
         <span style={{ fontFamily: sans, fontSize: '0.67rem', fontWeight: 600, color: ink, letterSpacing: '0.01em' }}>
           {exp.company}
         </span>
-        <span style={{ fontFamily: sans, fontSize: '0.57rem', color: inkMuted, whiteSpace: 'nowrap' as const, flexShrink: 0 }}>
+        <span style={{ fontFamily: sans, fontSize: '0.57rem', color: inkMuted, whiteSpace: 'var(--cv-text-wrap, nowrap)', flexShrink: 'var(--cv-date-shrink, 0)' }}>
           {period}
         </span>
       </div>
@@ -79,7 +79,7 @@ function ExperienceBlock({ exp, index }: { exp: CVExperience; index: number }) {
       </div>
       {/* Bullets */}
       {bullets.length > 0 && (
-        <div style={{ fontFamily: sans, fontSize: '0.64rem', color: inkDim, lineHeight: 1.72 }}>
+        <div style={{ fontFamily: sans, fontSize: 'var(--cv-body-size, 0.64rem)', color: inkDim, lineHeight: 1.72 }}>
           {bullets.slice(0, 3).map((b, i) => (
             <div key={i} style={{ position: 'relative', paddingLeft: '0.9rem', marginBottom: '0.1rem' }}>
               <span style={{ position: 'absolute', left: 0, color: inkMuted, fontSize: '0.6rem' }}>–</span>
@@ -109,11 +109,11 @@ export function WarmSidebarTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : '2rem', fontFamily: sans, WebkitFontSmoothing: 'antialiased' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)', fontFamily: sans, WebkitFontSmoothing: 'antialiased' }}>
 
       {pages.map((pageExp, pageIndex) => {
         const isFirstPage = pageIndex === 0
@@ -123,15 +123,15 @@ export function WarmSidebarTheme({ data, context }: Props) {
           return (
             <div
               key={pageIndex}
-              className="cv-page mx-auto shadow-sm"
-              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, display: 'flex', flexDirection: 'row' }}
+              className="cv-page cv-columns mx-auto shadow-sm"
+              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, display: 'flex' }}
             >
               {/* LEFT SIDEBAR */}
               <aside style={{
-                width: '62mm',
+                width: 'var(--cv-sidebar-width, 62mm)',
                 flexShrink: 0,
-                borderRight: `0.5px solid ${rule}`,
-                padding: '10mm 7mm 10mm 9mm',
+                borderRight: `var(--cv-sidebar-rule, 0.5px) solid ${rule}`,
+                padding: 'var(--cv-page-padding, 10mm 7mm 10mm 9mm)',
                 display: 'flex',
                 flexDirection: 'column',
               }}>
@@ -259,7 +259,7 @@ export function WarmSidebarTheme({ data, context }: Props) {
               </aside>
 
               {/* RIGHT MAIN */}
-              <main style={{ flex: 1, padding: '10mm 9mm 10mm 8mm' }}>
+              <main style={{ flex: 1, minWidth: 0, padding: 'var(--cv-page-padding, 10mm 9mm 10mm 8mm)' }}>
                 {/* Section label */}
                 <div style={{ fontFamily: sans, fontSize: '0.48rem', fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase' as const, color: inkMuted, borderBottom: `0.5px solid ${rule}`, paddingBottom: '0.28rem', marginBottom: '1.15rem' }}>
                   Experience
@@ -276,7 +276,7 @@ export function WarmSidebarTheme({ data, context }: Props) {
           <div
             key={pageIndex}
             className="cv-page mx-auto shadow-sm"
-            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `0.5px solid ${rule}`, paddingBottom: '0.5rem', marginBottom: '1.2rem' }}>
               <span style={{ fontFamily: serif, fontSize: '0.85rem', fontStyle: 'italic', color: ink }}>{bio.firstName} {bio.lastName}</span>

@@ -67,7 +67,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
             ({exp.company})
           </span>
         </div>
-        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'nowrap' }}>
+        <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: inkMuted, whiteSpace: 'var(--cv-text-wrap, nowrap)' }}>
           REF-{String(index + 1).padStart(3, '0')}
         </span>
       </div>
@@ -88,7 +88,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
       {exp.description && (
         <DescriptionRenderer
           text={exp.description}
-          style={{ fontSize: '0.75rem', lineHeight: 1.55, fontWeight: 300, color: '#a1a1aa', maxWidth: '92%' }}
+          style={{ fontSize: 'var(--cv-body-size, 0.75rem)', lineHeight: 1.55, fontWeight: 300, color: '#a1a1aa', maxWidth: 'var(--cv-description-width, 92%)' }}
           markerStyle={{ color: '#52525b' }}
         />
       )}
@@ -104,7 +104,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
         )}
         {exp.caseStudyUrl && (
           <a href={ensureHttp(exp.caseStudyUrl)} target="_blank" rel="noopener noreferrer"
-            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: '#B39FFF', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.6rem', color: '#B39FFF', textDecoration: 'none', whiteSpace: 'var(--cv-text-wrap, nowrap)' }}>
             CASE STUDY ↗
           </a>
         )}
@@ -127,7 +127,7 @@ export function DarkTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   return (
@@ -135,7 +135,7 @@ export function DarkTheme({ data, context }: Props) {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: context.isPdfRender ? '0' : '2rem',
+        gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)',
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
         WebkitFontSmoothing: 'antialiased',
       }}
@@ -148,21 +148,20 @@ export function DarkTheme({ data, context }: Props) {
           return (
             <div
               key={pageIndex}
-              className="cv-page mx-auto"
+              className="cv-page cv-columns mx-auto"
               style={{
                 ...pageStyle(pageIndex),
                 backgroundColor: bg,
                 color: ink,
-                padding: '10mm',
+                padding: 'var(--cv-page-padding, 10mm)',
                 backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(40,40,48,0.7) 0%, transparent 55%)',
                 display: 'flex',
-                flexDirection: 'row',
-                gap: '8mm',
+                gap: 'var(--cv-column-gap, 8mm)',
                 boxShadow: '0 8px 40px rgba(0,0,0,0.6)',
               }}
             >
               {/* Sidebar */}
-              <aside style={{ width: '52mm', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+              <aside style={{ width: 'var(--cv-sidebar-width, 52mm)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
                 {/* Name */}
                 <div style={{ fontSize: '1.6rem', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.025em', wordBreak: 'break-word' }}>
                   {fullName}
@@ -295,7 +294,7 @@ export function DarkTheme({ data, context }: Props) {
               ...pageStyle(pageIndex),
               backgroundColor: bg,
               color: ink,
-              padding: '10mm',
+              padding: 'var(--cv-page-padding, 10mm)',
               boxShadow: '0 8px 40px rgba(0,0,0,0.6)',
             }}
           >

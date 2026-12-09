@@ -63,7 +63,7 @@ function ExperienceItem({ exp, index }: { exp: CVExperience; index: number }) {
         {period}
       </div>
       {bullets.length > 0 && (
-        <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.67rem', fontFamily: mono, color: inkDim, lineHeight: 1.72 }}>
+        <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: 'var(--cv-body-size, 0.67rem)', fontFamily: mono, color: inkDim, lineHeight: 1.72 }}>
           {bullets.slice(0, 4).map((b, i) => (
             <li key={i} style={{ marginBottom: '0.08rem' }}>{b}</li>
           ))}
@@ -84,7 +84,7 @@ export function TypewriterTheme({ data, context }: Props) {
     const base = context.isPdfRender
       ? { width: '210mm', boxSizing: 'border-box' as const }
       : { width: '100%', maxWidth: '210mm', boxSizing: 'border-box' as const }
-    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: '297mm' }
+    return pageIndex === totalPages - 1 ? base : { ...base, minHeight: 'var(--cv-page-height, 297mm)' }
   }
 
   // Collect unique skills from experience entries for "Creative Tools" pills
@@ -92,7 +92,7 @@ export function TypewriterTheme({ data, context }: Props) {
   const toolSkills = Array.from(toolSkillsSet).slice(0, 10)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : '2rem', fontFamily: mono }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: context.isPdfRender ? '0' : 'var(--cv-page-gap, 2rem)', fontFamily: mono }}>
 
       {pages.map((pageExp, pageIndex) => {
         const isFirstPage = pageIndex === 0
@@ -103,14 +103,14 @@ export function TypewriterTheme({ data, context }: Props) {
             <div
               key={pageIndex}
               className="cv-page mx-auto shadow-sm"
-              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+              style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)' }}
             >
               {/* HEADER: name (left) + title pills + contact (right) */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.7rem' }}>
+              <div className="cv-columns" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', rowGap: 'var(--cv-column-gap, 0px)', marginBottom: '0.7rem' }}>
                 {/* Huge name */}
                 <div style={{
                   fontFamily: mono,
-                  fontSize: '4rem',
+                  fontSize: 'var(--cv-typewriter-name-size, 4rem)',
                   fontWeight: 900,
                   lineHeight: 0.88,
                   letterSpacing: '-0.01em',
@@ -123,7 +123,7 @@ export function TypewriterTheme({ data, context }: Props) {
                 </div>
 
                 {/* Right: title pill(s) + contact */}
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem', paddingTop: '0.2rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'var(--cv-typewriter-contact-alignment, flex-end)', gap: '0.35rem', paddingTop: '0.2rem' }}>
                   {/* Role tag */}
                   <div style={{
                     backgroundColor: ink,
@@ -135,13 +135,13 @@ export function TypewriterTheme({ data, context }: Props) {
                     fontWeight: 700,
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase' as const,
-                    whiteSpace: 'nowrap' as const,
+                    whiteSpace: 'var(--cv-text-wrap, nowrap)',
                   }}>
                     {bio.title}
                   </div>
 
                   {/* Contact block */}
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.12rem', marginTop: '0.4rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'var(--cv-typewriter-contact-alignment, flex-end)', gap: '0.12rem', marginTop: '0.4rem' }}>
                     {bio.website && (
                       <a href={ensureHttp(bio.website)} target="_blank" rel="noopener noreferrer"
                         style={{ ...linkStyle, fontFamily: mono, fontSize: '0.63rem', color: ink, letterSpacing: '0.02em' }}>
@@ -174,10 +174,10 @@ export function TypewriterTheme({ data, context }: Props) {
 
 
               {/* BODY: left column (skills/tools/languages) + right column (experience) */}
-              <div style={{ display: 'flex', gap: '6mm' }}>
+              <div className="cv-columns" style={{ display: 'flex', gap: 'var(--cv-column-gap, 6mm)' }}>
 
                 {/* LEFT COLUMN */}
-                <div style={{ width: '34%', flexShrink: 0, borderRight: `1px solid ${divColor}`, paddingRight: '5mm' }}>
+                <div style={{ width: 'var(--cv-sidebar-width, 34%)', flexShrink: 0, borderRight: `var(--cv-sidebar-rule, 1px) solid ${divColor}`, paddingRight: 'var(--cv-sidebar-inset, 5mm)' }}>
 
                   {/* Skills */}
                   {skills.length > 0 && (
@@ -206,7 +206,7 @@ export function TypewriterTheme({ data, context }: Props) {
                             color: ink,
                             textTransform: 'uppercase' as const,
                             letterSpacing: '0.04em',
-                            whiteSpace: 'nowrap' as const,
+                            whiteSpace: 'var(--cv-text-wrap, nowrap)',
                           }}>
                             {t}
                           </span>
@@ -246,7 +246,7 @@ export function TypewriterTheme({ data, context }: Props) {
                 </div>
 
                 {/* RIGHT COLUMN: Experience */}
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <SectionTitle title="Experience" />
                   {pageExp.map((exp, i) => (
                     <ExperienceItem key={exp.id} exp={exp} index={i} />
@@ -261,7 +261,7 @@ export function TypewriterTheme({ data, context }: Props) {
           <div
             key={pageIndex}
             className="cv-page mx-auto shadow-sm"
-            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: '10mm' }}
+            style={{ ...pageStyle(pageIndex), backgroundColor: bg, color: ink, padding: 'var(--cv-page-padding, 10mm)' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: `1px solid ${divColor}`, paddingBottom: '0.5rem', marginBottom: '1rem' }}>
               <span style={{ fontFamily: mono, fontSize: '0.78rem', fontWeight: 900, textTransform: 'uppercase' as const }}>

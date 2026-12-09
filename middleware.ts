@@ -2,6 +2,11 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  if (pathname === '/demo/editor' || pathname === '/api/pdf') {
+    return NextResponse.next()
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -28,7 +33,7 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   // Protect /editor — redirect unauthenticated users to sign-in
-  if (!user && request.nextUrl.pathname.startsWith('/editor')) {
+  if (!user && pathname.startsWith('/editor')) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/sign-in'
     url.searchParams.set('redirectTo', '/editor')

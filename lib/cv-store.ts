@@ -1,6 +1,7 @@
 'use client'
 
-import { create } from 'zustand'
+import { createContext, useContext } from 'react'
+import { createStore, useStore } from 'zustand'
 import { CVData, CVExperience, CVEducation, CVLanguage, ThemeId } from './cv-types'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -8,10 +9,8 @@ interface CVStore {
   cv: CVData | null
   isDirty: boolean
   lastSaved: Date | null
-  isLoading: boolean
   saveError: string | null
 
-  loadCV: (cv: CVData) => void
   updateBio: (bio: Partial<CVData['bio']>) => void
   updateExperience: (id: string, updates: Partial<CVExperience>) => void
   addExperience: () => void
@@ -28,14 +27,11 @@ interface CVStore {
   setSaveError: (error: string | null) => void
 }
 
-export const useCVStore = create<CVStore>()((set) => ({
-  cv: null,
+export const createCVStore = (cv: CVData) => createStore<CVStore>()((set) => ({
+  cv,
   isDirty: false,
   lastSaved: null,
-  isLoading: true,
   saveError: null,
-
-  loadCV: (cv) => set({ cv, isDirty: false, isLoading: false, saveError: null }),
 
   updateBio: (bio) =>
     set((state) => ({
@@ -165,3 +161,13 @@ export const useCVStore = create<CVStore>()((set) => ({
 
   setSaveError: (error) => set({ saveError: error }),
 }))
+
+export const CVStoreContext = createContext<ReturnType<typeof createCVStore> | null>(null)
+
+export function useCVStore(): CVStore
+export function useCVStore<T>(selector: (state: CVStore) => T): T
+export function useCVStore<T>(selector?: (state: CVStore) => T) {
+  const store = useContext(CVStoreContext)
+  if (!store) throw new Error('CV editor store is missing')
+  return useStore(store, (state) => selector ? selector(state) : state)
+}
